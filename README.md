@@ -1,21 +1,11 @@
 # Turkish Character Renamer
 
-A PowerShell script that renames files and folders so that Turkish letters become plain ASCII equivalents. It shows a preview and asks for confirmation before changing anything.
+A PowerShell script that renames files and folders so their names use US/ASCII letters instead of Turkish ones. Every run is written to an Excel log, and the log can be used to undo the changes.
 
-## Features
+## What it changes
 
-- Renames files and folders in all subfolders, including hidden items
-- Converts Turkish letters to ASCII
-- Changes all-uppercase names to first letter uppercase, the rest lowercase
-- Previews every change before applying it
-- Skips a rename if the new name already exists, so nothing is overwritten
-- Neither follows nor renames symbolic links and junctions
-- Leaves the selected root folder's name unchanged
-
-## Character conversions
-
-| Turkish | ASCII |
-|---------|-------|
+| Turkish | US/ASCII |
+|---|---|
 | ç Ç | c C |
 | ğ Ğ | g G |
 | ı İ | i I |
@@ -23,51 +13,80 @@ A PowerShell script that renames files and folders so that Turkish letters becom
 | ş Ş | s S |
 | ü Ü | u U |
 
-## Examples
+Names that are entirely uppercase are also changed to first letter uppercase and the rest lowercase, for example `README.TXT` becomes `Readme.txt`.
 
-| Before | After |
-|--------|-------|
-| `AŞI.TXT` | `Asi.txt` |
-| `Öğrenci Listesi.xlsx` | `Ogrenci Listesi.xlsx` |
-| `ÇALIŞMALAR` | `Calismalar` |
-| `README.TXT` | `Readme.txt` |
+Notes:
 
-The uppercase rule applies to **any** all-uppercase name, including names with no Turkish letters. The extension counts as part of the name, so `photo.JPG` is left unchanged while `PHOTO.JPG` becomes `Photo.jpg`.
+- The selected root folder itself is not renamed.
+- Files and folders inside it are renamed, including sub-folders.
+- Symbolic links and junctions are skipped.
+- If the new name already exists, the item is skipped and shown as skipped in the log.
 
 ## Requirements
 
-- Windows
-- Windows PowerShell 5.1 or PowerShell 7+
-- Permission to rename items in the target folder
+- Windows with PowerShell 5.1 or later.
+- Excel is not needed to run the script. It is only needed to open the log.
 
 ## Usage
 
-### Option 1: Right-click
+1. Right-click `Turkish-Character-Renamer.ps1` and choose **Run with PowerShell**, or run it from PowerShell:
 
-1. Right-click `Turkish-Character-Renamer.ps1` and choose **Run with PowerShell**.
-2. Enter the folder path, or press Enter to use the current folder.
-3. Review the preview.
-4. Type `YES` (in capitals) to proceed. Anything else cancels.
+   ```powershell
+   .\Turkish-Character-Renamer.ps1
+   .\Turkish-Character-Renamer.ps1 -Path "D:\My Documents"
+   ```
 
-### Option 2: Command line
+2. Enter the folder path, or press Enter to use the current folder. A path copied with "Copy as path" in Explorer works.
+3. Choose from the menu:
 
-```powershell
-.\Turkish-Character-Renamer.ps1 -Path "D:\My Documents"
-```
+   ```
+   1. Rename files and folders
+   2. Revert (undo) using the log file
+   3. Exit
+   ```
 
-## If the script is blocked
-
-PowerShell's execution policy may stop downloaded scripts from running. To allow it for a single run:
+If the script is blocked by the execution policy, run it with:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\Turkish-Character-Renamer.ps1
 ```
 
-Review any script before running it this way.
+## Rename (option 1)
 
-## Warnings
+1. The script asks **who is doing this update**. The name is saved in the log.
+2. It scans the folder and saves the log in the root of the folder as a preview. Nothing has been changed yet. The file opens so you can read it.
+3. It asks **Do you have a backup of this folder?** If you answer no, it stops and changes nothing.
+4. It asks **Did you review the Excel file?** If you answer no, it stops and changes nothing.
+5. It renames the items and updates the log.
+6. It says that your files are updated and asks you to check them, then asks whether you want to revert. Answer yes to undo the changes straight away.
 
-- **There is no undo.** Back up important folders, or try the script on a copy first.
-- Renaming can break shortcuts, playlists, document links and program references that use the old names.
-- Be careful with folders synced by OneDrive, Dropbox or similar services, because renames sync to other devices.
-- Do not run it on system or program folders.
+## Revert (option 2)
+
+1. The script looks for log files in the root of the selected folder.
+2. If there is none, it shows a message that it needs the log file to revert.
+3. If there is one, it picks the latest rename log that has not been reverted yet, shows who did it and when, and asks you to confirm.
+4. It reads the new name and the original name from the log and puts the original names back. Parent folders are restored before the items inside them.
+5. It saves a new log for the revert.
+
+If you renamed more than once, option 2 undoes the latest run first. Choose it again to undo the one before.
+
+## Log file
+
+- One log per run, saved in the root of the folder: `Renamed_YYMMDD-HHMMSS.xlsx`.
+- The top of the sheet shows the action (Rename or Revert), who did it, the date and time, the folder and the result.
+- Below that is one list for files and folders with three columns:
+
+| Renamed | Original name | New name |
+|---|---|---|
+| RENAMED | Z:\test\Turkish_Test_Data\ctZYğöBJl\HİguVhyshFvJP.txt | HIguVhyshFvJP.txt |
+| RENAMED | Z:\test\Turkish_Test_Data\ctZYğöBJl | ctZYgoBJl |
+
+- The first column shows what happened to each item, such as `RENAMED`, `SKIPPED` or `FAILED`.
+- The log is saved before the renaming starts, so a revert still works if a run is interrupted.
+- Keep the log files in the folder. Revert needs them, and the script does not rename them.
+- Close the log in Excel before running a revert or a new rename, or the script cannot save it.
+
+## Recommended before first use
+
+- Make a backup of the folder.
+- Try the script on a copy of your folder: rename, check the result, revert, and check that the names match the originals.
