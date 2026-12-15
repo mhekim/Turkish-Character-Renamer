@@ -90,3 +90,80 @@ If you renamed more than once, option 2 undoes the latest run first. Choose it a
 
 - Make a backup of the folder.
 - Try the script on a copy of your folder: rename, check the result, revert, and check that the names match the originals.
+- Or create test data with the generator below and try the renamer on that.
+
+---
+
+# Turkish File & Folder Generator
+
+A second PowerShell script, `Turkish_File_Generator.ps1`, that creates a test directory structure using Turkish characters in folder and file names. Use it to try the renamer safely.
+
+## Features
+
+- Prompts for the number of folders to create.
+- Prompts for the number of empty `.txt` files per folder.
+- Displays a summary and asks for confirmation before creating anything.
+- Generates names using the Turkish alphabet, including uppercase and lowercase characters:
+  - Uppercase: `ABCÇDEFGĞHIİJKLMNOÖPRSŞTUÜVYZ`
+  - Lowercase: `abcçdefgğhıijklmnoöprsştuüvyz`
+- Creates the output directory next to the script.
+
+## Requirements
+
+- Windows PowerShell 5.1 or PowerShell 7+
+- A filesystem that supports Unicode filenames.
+
+## Usage
+
+1. Download `Turkish_File_Generator.ps1`.
+2. Open PowerShell in the folder where you saved the script.
+3. Run:
+
+   ```powershell
+   .\Turkish_File_Generator.ps1
+   ```
+
+4. Enter the number of folders and files per folder.
+5. Review the summary and enter `Y` to proceed, or `N` to cancel.
+
+If script execution is restricted by your PowerShell execution policy, you may run it for the current process with:
+
+```powershell
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+.\Turkish_File_Generator.ps1
+```
+
+Only use this if permitted by your organization's security policy.
+
+## Output
+
+The script creates a `Turkish_Test_Data` directory alongside the `.ps1` file.
+
+Example structure:
+
+```text
+Turkish_Test_Data/
+├── ÇĞÜŞİÖabc/
+│   ├── Çalışmaİçin.txt
+│   └── ÖğrenciŞarkı.txt
+└── İstanbulĞü/
+    ├── GüzelTürkiye.txt
+    └── ŞekerÇikolata.txt
+```
+
+The names above are illustrative; actual names are randomly generated.
+
+## Example
+
+If you enter 10 folders and 20 files per folder, the script creates 10 folders containing 20 empty text files each (200 files total).
+
+## Notes
+
+- Files are empty; no file content is written.
+- Folder and file names are randomly generated and may differ each time.
+- The script does not intentionally overwrite existing files. A random name collision may cause creation to fail.
+- Intended for testing Unicode/Turkish-character filename compatibility across Windows, NAS devices, SMB shares, backup software, and restore workflows.
+
+## License
+
+Add a license if you plan to distribute or publish these scripts.
